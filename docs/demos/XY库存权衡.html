@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XY 催化剂池 · 成功率与单轮关联</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.65 "Microsoft YaHei",Arial,sans-serif;background:#f3f6f5;color:#15323c;font-variant-numeric:tabular-nums}main{max-width:1150px;margin:auto;padding:24px 28px 50px}h1,h2,p{margin:0}h1{font-size:clamp(25px,4.2vw,36px);letter-spacing:-.7px;line-height:1.45}h2{font-size:18px;margin-bottom:4px}small,.quiet,p{color:#486370}.k{font-size:12px;letter-spacing:1.6px;font-weight:700;color:#006f61}header{padding:6px 0 13px}section,article,aside{border:1px solid #d4e1df;border-radius:15px;background:#fff;padding:17px 22px}section{margin:12px 0}.form{display:grid;grid-template-columns:.72fr 1.35fr 1.05fr;gap:20px}label,label b{display:block}input,select,button{font:inherit;border-radius:7px;border:1px solid #b9cdcd;background:white;min-height:35px;color:inherit;padding:4px 8px;max-width:100%}button{cursor:pointer}button:hover{border-color:#016b62}input[type=range]{padding:0;accent-color:#007266;min-height:16px;flex:1;width:40px}input[type=number]{width:72px}button.dark{background:#006f61;color:white;border-color:#006f61}.row,.tog,.line{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.row{margin-top:7px}.line{justify-content:space-between}.tog{gap:0}.tog button{border-radius:7px 0 0 7px;font-size:14px}.tog button+button{border-radius:0 7px 7px 0}.tog [aria-pressed=true]{color:white;background:#113f4b;border-color:#113f4b}.tog [aria-pressed=false]{color:#3a5961}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:16px;border-top:1px solid #e1e9e7;padding-top:12px}.met{display:flex;flex-direction:column;color:#4c656e;font-size:14px}.met b{font:600 clamp(22px,2.8vw,29px)/1.5 Arial;color:#15323c}.met:nth-child(2) b{color:#007062}.charts{display:grid;grid-template-columns:1.15fr 1fr;gap:12px}.charts>*{min-width:0}.chart{width:100%;display:block;margin:5px 0}.lg{font-size:13px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.b{color:#006f61}.y{color:#a64624}.lg span:before{display:inline-block;width:15px;height:3px;background:currentColor;content:"";vertical-align:middle;margin-right:5px}.info{padding:10px 12px;font-size:14px;background:#edf6f3;border-radius:9px}.explain{margin-top:9px;font-size:14px}.scroll{max-height:340px;overflow:auto;margin-top:10px}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}th{position:sticky;top:0;background:#eaf2f1}td,th{padding:6px 10px;border-bottom:1px solid #dae5e5}td:first-child,th:first-child{text-align:left}tr:hover{background:#f4f8f7}summary{cursor:pointer;font-weight:600}details p{margin-top:7px}.end{margin-top:14px;font-size:13px}.note{font-size:13px;margin-top:8px;color:#49626c}.budget{border-top:1px solid #e1e9e7;padding-top:13px;font-size:14px}.budget input{width:88px}#status{font-weight:600;color:#006f61}#rate{width:106px}
+@media(max-width:850px){.form{grid-template-columns:1fr 1.3fr}.charts{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr;gap:7px}.form>div:last-child{grid-column:1/-1}}
+@media(max-width:590px){main{padding:14px 10px 40px}.form{grid-template-columns:1fr;gap:10px}section,article,aside{padding:14px}td,th{padding:6px 3px;font-size:12px}p{font-size:14px}.note{font-size:13px}h1{font-size:24px}.chart{margin-left:-4px;width:calc(100% + 8px)}.line h2{font-size:17px}.met{font-size:13px}}
+</style>
+<main>
+<header><div class="k">量子信息 · XY 催化剂池</div>
+<h1>成功率越高，池里会留下多少信息？</h1>
+<p>每轮等概率收到 X 或 Y，池只存 Y。调节容量和目标成功率，查看可达到的最小单轮迹距离与对应的库存分布。</p></header>
+<section>
+<div class="form">
+<div><label for="m"><b>存储容量 M</b></label><div class="row"><input id="m" type="range" min="1" max="99" value="16"><input id="mn" aria-label="容量数字" type="number" min="1" max="99" value="16"></div></div>
+<div><label for="r"><b>目标成功率 p</b></label><div class="row"><input id="r" type="range" min="0.1" max="47.0588235294" step="any" value="40"><input id="rate" aria-label="成功率百分数" type="number" min="0" max="50" step="any" value="40">% <button id="max">最高</button></div></div>
+<div><b>需要保留什么？</b><div class="row tog"><button id="reset" aria-pressed="true">成功产物与成败</button><button id="full" aria-pressed="false">完整四种输出</button></div></div>
+</div>
+<div class="metrics" aria-live="polite">
+<div class="met">当前成功率<b id="showp"></b></div>
+<div class="met">单轮关联最小值<b id="err"></b></div>
+<div class="met">容量允许的最高成功率<b id="limit"></b></div>
+<div class="met">平均库存 · 对<b id="mean"></b></div></div>
+<div class="row budget"><label for="budget">根据关联上限反求成功率</label><input id="budget" value="1e-3" aria-label="关联上限"><button id="solve" class="dark">求最高成功率</button><span id="status"></span></div>
+</section>
+<div class="charts"><article><h2>两种任务的最优边界</h2>
+<div class="lg"><span class="b">重置失败</span><span class="y">保留四种输出</span></div>
+<svg id="curve" class="chart" viewBox="0 0 490 276" role="img" aria-label="成功率与最小关联的对数坐标曲线"></svg>
+<p class="note">横轴为成功率，纵轴为单轮关联，越低越好。纵轴每相差一个十进制指数，关联相差 10 倍。极小值在图底截断，上方数字给出当前值。</p></article>
+<article><h2>每档库存的最优概率</h2>
+<div class="quiet" id="description"></div>
+<svg id="bars" class="chart" viewBox="0 0 440 246" role="img" aria-label="最优库存分布直方图"></svg>
+<p class="info" id="insight"></p>
+</article></div>
+<section>
+<div class="line"><h2>逐档操作表</h2><button id="save">导出 CSV</button></div>
+<p class="explain" id="policy"></p>
+<div class="scroll"><table><thead><tr><th>库存 k</th><th>初始概率</th><th>收到 X 时<br>取出的概率</th><th>收到 Y 时<br>存入的概率</th><th>给定末库存 k<br>本轮成功概率</th></tr></thead><tbody id="body"></tbody></table></div>
+<p class="note">前三个概率按操作前的库存读取。最后一列按操作后的库存读取，它与总体成功率越接近，知道末库存对推测成败的帮助越小。</p>
+</section>
+<section><details><summary>模型、误差与适用范围</summary>
+<p>X 为 AB Bell 对，Y 为 BC Bell 对。三方知道输入类型与当前库存。一次最多存取一对。成功时交付 X 和 Y。完整输出还区分“存入、原样留下 X、原样留下 Y”。重置失败则清除三类失败细节并把输出统一为空白。</p>
+<p>单轮关联是输出与最终池的联合态相对两者边缘乘积的迹距离。池的无条件状态精确恢复。计算允许三方使用私密共享随机数，外部人没有初始库存或操作记录。该值不直接度量密钥安全，也不等于多轮误差。保留四种输出时最优分布可能不唯一，表中显示一种对称解。</p>
+<p>滑杆从 0.1% 开始，预算反求允许更小的正成功率。图表采用浮点计算，精确分数可用仓库内的 scripts/xy_frontier.py 复核。输入框的数值按显示精度取近似。</p>
+</details></section>
+<p class="end">建议尝试容量 16，分别设成功率为 25%、40%、45% 和最高值。观察低库存区怎样逐渐变平，再切换至完整输出。</p>
+</main>
+<script>
+const $=id=>document.getElementById(id), seq=n=>Array.from({length:n},(_,i)=>i), sum=v=>v.reduce((x,y)=>x+y,0);
+let m=16,p=.4,full=false,exportRows=[];
+const cap=m=>m/(2*m+2);
+function fmt(n){return n===0?'0':Math.abs(n)<.0001||Math.abs(n)>=10000?n.toExponential(4):String(+n.toPrecision(6))}
+function pc(n){return fmt(n*100)+'%'}
+function fill(w,c,t){
+ const a=w.slice().sort((x,y)=>y-x),b=new Array(a.length+1).fill(0);
+ for(let i=a.length-1;i>=0;i--)b[i]=b[i+1]+a[i];
+ for(let i=0;i<a.length;i++){
+    let d=(t-i*c)/b[i]; if(d*a[i]<=c||i===a.length-1)return d;
+ }
+}
+function opt(m,p,full){
+ const a=2*p,c=1-a;
+ if(p===cap(m)){
+  return {d:(full?2:1)*m/(m+1)**2,pi:Array(m+1).fill(1/(m+1)),x:Array(m).fill(1/(m+1))};
+ }
+ if(!full){
+  if(a**m<=c){
+    const r=seq(m).map(i=>a**i),z=sum(r);
+    const pi=[c,...r.map(t=>a*t/z)];
+    return {d:a*pi[m],pi,x:pi.slice(1)};
+  }
+  let w=seq(m+1).map(i=>a**(i-m-1)),d=fill(w,c,1);
+  const pi=w.map(t=>Math.min(c,d*t));
+  return {d,pi,x:pi.slice(1)};
+ }
+ if(a<=.5)return {d:a/m,pi:seq(m+1).map(i=>i==0||i==m ? .5/m : 1/m),x:Array(m).fill(a/m)};
+ const w=seq(m).map(i=>Math.min(1,.5/a**Math.min(i+1,m-i))),d=fill(w,c,a),x=w.map(t=>Math.min(c,d*t));
+ const low=seq(m-1).map(i=>Math.max(x[i],x[i+1])), high=seq(m-1).map(i=>Math.min(x[i],x[i+1])/a);
+ const h=d/(2*a), b=sum(high)-sum(low);
+ const t=b>1e-13?Math.min(1,Math.max(0,(1-2*h-sum(low))/b)):0;
+ return {d,pi:[h,...low.map((v,i)=>v+t*(high[i]-v)),h],x};
+}
+function best(m,b,full){
+ const top=cap(m);if(opt(m,top,full).d<=b)return top;
+ let l=0,r=top;
+ for(let j=0;j<100;j++){let q=(l+r)/2;if(opt(m,q,full).d>b)r=q;else l=q}
+ return l;
+}
+const txt=(x,y,t,anchor='middle',color='#486370')=>'<text font-family="Arial,Microsoft YaHei" font-size="14" x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+color+'">'+t+'</text>';
+const ln=(x,y,a,b,col='#dce6e8',dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+col+'" stroke-dasharray="'+dash+'"/>';
+function curve(d){
+ const lo=Math.max(5,Math.ceil(-Math.log10(Math.min(d,opt(m,.25,false).d)))+1), step=Math.ceil(lo/5), N=step*5;
+ const X=q=>58+411*q/cap(m),Y=z=>16+216*Math.min(1,-Math.log10(z)/N);
+ let h='';
+ for(let i=0;i<=5;i++){
+  const y=16+216*i/5;
+  h+=ln(58,y,469,y)+txt(50,y+5,i===0?'1':'1e−'+(i*step),'end');
+  const r=cap(m)*i/5;
+  h+=txt(X(r),255,(i===0?'0':(r*100).toFixed(1))+'%');
+ }
+ h+=ln(X(p),10,X(p),232,'#486370','4 4');
+ for(const f of [true,false]){
+  let pts=[];const col=f?'#a64624':'#007062';
+  for(let i=0;i<=240;i++){
+    const q=i===240?cap(m):Math.max(.001,cap(m)*i/240);
+    let y=Y(opt(m,q,f).d);if(y<232 || !pts.length)pts.push(X(q)+','+y);else pts[0]=X(q)+','+y;
+  }
+  h+='<polyline stroke="'+col+'" fill="none" points="'+pts.join(' ')+'" stroke-width="'+(f===full?3.3:2.1)+'" stroke-linejoin="round"/>';
+  h+='<circle cx="'+X(p)+'" cy="'+Y(opt(m,p,f).d)+'" r="'+(f===full?6:4)+'" stroke="white" stroke-width="1.5" fill="'+col+'"/>';
+ }
+ $('curve').innerHTML=h;
+}
+function bars(pi){
+ const high=Math.max(...pi),step=375/pi.length, col=full?'#a64624':'#007062';
+ let h='';
+ for(let i=0;i<=4;i++){
+   h+=txt(51,20+45*i,(high*(1-i/4)*100).toFixed(1)+'%','end')+ln(57,16+45*i,432,16+45*i);
+ }
+ const every=Math.ceil(m/8);
+ pi.forEach((v,k)=>{
+  const x=57+step*k,y=196-v/high*180;
+  h+='<rect x="'+(x+step*.09)+'" y="'+y+'" width="'+(step*.82)+'" height="'+(196-y)+'" rx="'+Math.min(3,step/5)+'" fill="'+col+'"><title>库存 '+k+' 对，概率 '+pc(v)+'</title></rect>';
+  if(k==m||(k%every===0&&m-k>=every*.6))h+=txt(x+step*.5,217,k);
+ });
+ $('bars').innerHTML=h+txt(244,241,'库存 k（对）');
+}
+function render(){
+ let {d,pi,x}=opt(m,p,full);
+ $('m').value=$('mn').value=m;$('r').max=100*cap(m);$('r').value=100*p;
+ $('rate').value=+(100*p).toPrecision(8);$('reset').setAttribute('aria-pressed',String(!full));$('full').setAttribute('aria-pressed',String(full));
+ $('showp').textContent=pc(p);$('err').textContent=fmt(d);$('mean').textContent=fmt(sum(pi.map((v,i)=>i*v)));$('limit').textContent=pc(cap(m));
+ $('err').style.color=full?'#a64624':'#007062';
+ let count=pi.filter(t=>Math.abs(t-(1-2*p))<1e-11).length;
+ let desc=full?'两端对称，减少存入和取出方向的可辨认性':count>1?'低库存有 '+count+' 档等高，之后逐级下降':'空池之外，每增加一对，概率乘以 '+fmt(2*p);
+ if(p===cap(m))desc='达到最高成功率，各档概率完全相等';
+ $('description').textContent=desc;
+ $('insight').textContent=full?'保持完整记录时，单轮关联至少为 '+fmt(2*p/m)+'。只保留成败与成功产物，重新优化后可达 '+fmt(opt(m,p,false).d)+'。':'空池概率为 '+pc(pi[0])+'，满池概率为 '+pc(pi[m])+'。最小关联恰好是满池概率乘以 '+fmt(2*p)+'。';
+ $('policy').textContent=full?'以下给出一组对称的最优存取概率。收到 X 未取出或收到 Y 未存入时，保留对应的输入。':'只要有库存，收到 X 一定取出。收到 Y 则按表存入，未取得两对粒子时统一输出失败。';
+ curve(d);bars(pi);
+ exportRows=pi.map((v,i)=>{
+   const use=i?x[i-1]/v:0,store=i<m?x[i]/v:0;
+   return [i,v,Math.min(1,use),Math.min(1,store),Math.min(1,store)/2];
+ });
+ $('body').innerHTML=exportRows.map(r=>'<tr>'+r.map((v,i)=>'<td>'+(i===0?v:pc(v))+'</td>').join('')+'</tr>').join('');
+}
+function change(mnew,pnew,fnew){m=Math.max(1,Math.min(99,Math.round(mnew)));p=Math.max(.001,Math.min(pnew,cap(m)));full=fnew;$('status').textContent=pnew>cap(m)+1e-10?'已限制在该容量允许的最高值。':pnew<.001?'已调整至滑杆起点 0.1%。更小成功率可用预算反求。':'';render()}
+$('m').oninput=e=>change(+e.target.value,p,full);$('mn').onchange=e=>change(+e.target.value,p,full);
+$('r').oninput=e=>change(m,+e.target.value/100,full);
+$('rate').onchange=e=>change(m,Math.max(.001,+e.target.value/100),full);
+$('max').onclick=()=>change(m,cap(m),full);
+$('full').onclick=()=>change(m,p,true);$('reset').onclick=()=>change(m,p,false);
+function solve(){
+ const b=Number($('budget').value);
+ if(!(b>=1e-18&&b<=1)){$('status').textContent='请输入 1e-18 到 1 之间的数。';return}
+ p=best(m,b,full);render();$('status').textContent='在此上限下，最高约为 '+pc(p)+'。';
+}
+$('solve').onclick=solve;$('budget').onkeydown=e=>{if(e.key==='Enter')solve()};
+$('save').onclick=()=>{
+ const text=['M,p,full,D,k,prior,use_if_X,store_if_Y,success_given_final_k',...exportRows.map(t=>[m,p,+full,opt(m,p,full).d,...t].join(','))].join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download='XY-'+m+'-'+(full?'full':'reset')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+};
+render();
+</script>
+</html>

@@ -1,0 +1,28 @@
+# Local copies of papers, manuscript exports and archives
+*.pdf
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+/references/papers/
+/references/team/
+/docs/XY催化激活_学术报告.html
+/build/
+
+# Local environments, solver dumps and compiled files
+.lake/
+*.olean
+*.ilean
+*.npz
+*.npy
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+.pytest_cache/
+.DS_Store
+Thumbs.db

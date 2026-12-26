@@ -1,0 +1,11 @@
+{
+  "name": "xy-report",
+  "private": true,
+  "scripts": {
+    "build": "node render_report.cjs"
+  },
+  "dependencies": {
+    "katex": "0.19.2",
+    "markdown-it": "15.2.1"
+  }
+}

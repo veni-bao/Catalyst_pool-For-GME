@@ -1,0 +1,7 @@
+name = "quantum_catalysis"
+version = "0.1.0"
+defaultTargets = ["QuantumCatalysis"]
+
+[[lean_lib]]
+name = "QuantumCatalysis"
+srcDir = "lean"

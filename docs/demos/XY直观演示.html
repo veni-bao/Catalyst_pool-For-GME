@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两对粒子，三方纠缠 · XY 催化实验</title>
+<style>
+:root{--ink:#152e3b;--soft:#496475;--teal:#007967;--orange:#b34a21;--paper:#f4f6f5;--line:#d6e0e0;--grid:#eaf0ef}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1030px;margin:auto;padding:28px 24px 56px}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,4.1vw,37px);line-height:1.35;letter-spacing:-.6px}h2{font-size:21px;line-height:1.5}p{color:var(--soft)}header p{margin-top:8px;max-width:860px}.kicker{color:var(--teal);font:bold 13px/2.2 "Microsoft YaHei";letter-spacing:1.5px}section{border:1px solid var(--line);border-radius:16px;background:white;padding:20px 24px;margin-top:18px}.links{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;text-align:center}.pair{background:#f6f9f8;padding:10px;border-radius:10px}.pair:nth-child(3){background:#e7f6f2}.pair svg{width:100%;max-width:230px;display:block;margin:auto}.pair b{font-size:16px}.pair small{display:block;color:var(--soft)}.intro{margin-top:12px;font-size:15px}.controls,.buttons,.line,.legend{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.line{justify-content:space-between}.controls{font-size:14px}select,button{font:inherit;color:inherit;background:white;border:1px solid #b6cac9;padding:7px 12px;border-radius:8px;cursor:pointer}button{font-size:15px;font-weight:600}button:hover:not(:disabled){box-shadow:inset 0 0 0 1px currentColor}button:disabled{cursor:default;opacity:.45}button:focus-visible,select:focus-visible{outline:3px solid #eeaf5c;outline-offset:2px}.primary{background:var(--teal);color:#fff;border-color:var(--teal)}.secondary{background:#fdf2ea;color:var(--orange);border-color:#e2bfa8}.buttons{margin:12px 0 6px}.tip{color:var(--soft);font-size:14px;margin-top:7px}#log{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0;font-size:14px}.step{padding:2px 10px;color:var(--teal);background:#def4ec;border-radius:5px}.step.f{background:#faebdd;color:var(--orange)}.step.u{background:var(--grid);color:var(--soft)}.compare{display:grid;grid-template-columns:1.5fr 1fr;gap:24px;border-top:1px solid var(--grid);margin-top:12px;padding-top:15px}.legend{font-size:13px;color:var(--soft);margin:5px 0 10px;gap:14px}.legend span:before{content:"";display:inline-block;width:15px;height:10px;margin-right:5px;border-radius:2px;background:#b3c8d1}.legend span+span:before{background:var(--teal)}.barrow{display:grid;grid-template-columns:48px 1fr 120px;align-items:center;gap:10px;margin:11px 0;font-size:14px}.tracks{background:repeating-linear-gradient(to right,#edf2f2 0 1px,transparent 1px 25%);border-right:1px solid #edf2f2}.bar{height:11px;border-radius:0 3px 3px 0;background:#b3c8d1;transition:width .25s}.bar+.bar{margin-top:3px;background:var(--teal)}.numbers{display:flex;justify-content:space-between;gap:6px;color:var(--soft)}.numbers strong{color:var(--teal)}.metrics{padding:15px 18px;border-radius:12px;background:#f2f7f6;font-size:14px}.metrics b{font-size:28px;line-height:1.4;color:var(--teal)}.metrics p{margin-top:6px}.metrics .sep{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}#why{border-left:3px solid var(--teal);padding:5px 12px;margin-top:14px;color:var(--ink);background:#f3f9f7}.fine{font-size:14px;color:var(--soft)}details{border-top:1px solid var(--grid);margin-top:16px;padding-top:13px}summary{cursor:pointer;color:var(--teal);font-weight:600}details p{margin-top:7px;font-size:15px}table{width:100%;border-collapse:collapse;font-size:15px;text-align:center;margin-top:10px}td,th{padding:7px 4px;border-bottom:1px solid var(--grid)}th{color:var(--soft);background:#f4f8f7}.x{color:var(--teal)}.y{color:var(--orange)}.foot{margin:16px 2px 0;font-size:13px}#formula{margin-top:8px}#rule{margin-top:6px}
+@media(max-width:730px){main{padding:14px 12px 36px}section{padding:15px}.compare{grid-template-columns:1fr;gap:12px}.links{gap:5px}.pair{padding:8px 1px}.pair b{font-size:13px}.pair small{font-size:11px}.barrow{grid-template-columns:38px 1fr 108px;gap:7px;font-size:13px}.buttons{gap:6px}button,select{padding:7px 9px}button{font-size:14px}.controls{gap:6px}.controls label{white-space:nowrap}h2{font-size:19px}.intro,td,th{font-size:14px}}
+h1{text-wrap:balance}header p{max-width:none;text-wrap:pretty}
+@media(max-width:480px){.numbers{font-size:12px}.buttons button{padding:6px 7px;font-size:13px}.barrow{grid-template-columns:37px 1fr 111px}}
+</style>
+<main>
+<header><div class="kicker">量子信息　 /　XY 催化激活</div><h1>池子还回来了，为什么还能看出成败？</h1>
+<p>每轮来一对纠缠粒子，X 和 Y 等可能，三方都知道类型。储存器只存 Y。交付 X 和 Y 两对粒子就算成功。</p></header>
+<section><div class="links" id="wires"></div>
+<p class="intro">每个方框代表一间实验室，线段连接同一对 Bell 粒子。成功时，B 手里有两个不同的粒子。把三间实验室分成任意两组，都会切断至少一条纠缠边。</p></section>
+<section><div class="line"><h2>看一条记录怎样改变预测</h2><div class="controls">
+<label>容量 <select id="cap" aria-label="库存上限"></select></label><label>策略 <select id="policy"><option value="flat">均匀存取</option><option value="geo">几何分布</option></select></label></div></div>
+<p class="fine" id="rule"></p>
+<p class="tip">按钮代表你获知的消息。试着连续点两次“获知成功”，再清空记录，改点两次“不看结果”。</p>
+<div class="buttons"><button id="s" class="primary">获知成功</button><button id="f" class="secondary">获知失败</button><button id="u">不看结果</button><button id="back">撤回</button><button id="clear">清空记录</button></div>
+<div id="log"></div>
+<div class="compare">
+<div><b>当前库存有几对 Y？</b><div class="legend"><span>从未看过记录</span><span>结合已知记录</span></div><div id="bars"></div><p class="fine">两列数值都是对同一个池中库存量的概率判断。左侧以 0 至 100% 为刻度。</p></div>
+<div class="metrics" aria-live="polite"><div>下一轮成功的概率</div><b id="prediction"></b><p id="baseline"></p>
+<div class="sep">当前条件分布与初始分布的距离</div><b id="distance"></b><p>0 表示分布完全相同。这里按你选定的记录计算，报告里的单轮关联还要对所有可能记录取加权平均。</p></div></div>
+<p id="why"></p><p class="fine" id="mean"></p>
+<details><summary>为什么几何分布能让成功前后的库存看起来相似？</summary>
+<p>在均匀策略里，成功前可能有 1 到 M 对，取走一对后只剩 0 到 M−1 对。满池从可能变成了不可能。</p>
+<p>几何策略让空池概率为 1/2。从 1 对开始，库存每升一级概率减半。收到 X 且有存货时照常取用。收到 Y 时，空池按 2<sup>M−1</sup>/(2<sup>M</sup>−1) 的概率存入，非空且不满时按 1/2 存入，满池时舍弃。容量大于一格时需要额外的私密共享随机数。</p>
+<p>已知成功，就排除了原来为空的那一半样本。其余概率归一化后翻倍，库存同时减一。内部各级刚好恢复，偏差只在两端。切换容量到 6，再点一次“获知成功”试试。</p></details>
+</section>
+<section><h2>回到两格均匀池，逐项核对</h2><p class="tip">这张表固定取 M = 2。开始时 0、1、2 对各占三分之一。六行等可能，读完一整列就看到了统计分布。</p>
+<table><thead><tr><th>原库存</th><th>新输入</th><th>操作</th><th>末库存</th><th>成败</th></tr></thead>
+<tbody id="rows"></tbody></table>
+<p id="formula">六行中末库存 0、1、2 各出现两次。只看两行成功记录，末库存就只剩 0 和 1。若 Eve 只读到满池，她立刻知道本轮失败。</p>
+<details><summary>为什么连续复用会有记忆？</summary>
+<p>两格池连续成功两次，必定已空。第三次成功的概率降为零。若三轮独立，三连成功的概率应为 (1/3)³ = 1/27。即使池没有交给任何人，输出记录也已经能显示跨轮关联。</p>
+<p>两个问题可以分别检验。第一个关心最后拿到池的人能推知多少成败记录。第二个还检查输出之间是否独立。所有库存和输入的旧记录都需要计入实际安全分析。</p></details>
+</section>
+<p class="foot">本页按理想模型计算条件概率。每轮输入独立，成功保留两对粒子，失败统一重置。记录的选择只用于条件推断，不能控制物理实验产生指定结果。切换策略或容量会开始一组新实验。</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function diagram(x,y,title,note){
+ const line=(a,b,c)=>'<line x1="'+a+'" y1="46" x2="'+b+'" y2="46" stroke="'+c+'" stroke-width="3"/>'+[a,b].map(t=>'<circle cx="'+t+'" cy="46" r="6" fill="'+c+'"/>').join('');
+ let labs=[32,115,198].map((p,i)=>'<rect x="'+(p-27)+'" y="4" width="54" height="58" rx="9" fill="white" stroke="#bdced0"/><text text-anchor="middle" x="'+p+'" y="27" fill="#152e3b" font-size="17">'+('ABC'[i])+'</text>').join('');
+ return '<div class="pair"><b>'+title+'</b><svg viewBox="0 0 230 68" aria-hidden="true">'+labs+(x?line(32,104,'#007967'):'')+(y?line(126,198,'#b34a21'):'')+'</svg><small>'+note+'</small></div>';
+}
+$('wires').innerHTML=diagram(1,0,'X · 新来的 AB','C 单独在一边')+diagram(0,1,'Y · 可储存的 BC','A 单独在一边')+diagram(1,1,'X ⊗ Y · 成功','A、B、C 全部连通');
+for(let i=1;i<=12;i++)$('cap').add(new Option(i+' 格',String(i)));
+$('cap').value='2';
+for(let k=0;k<=2;k++)for(let y=0;y<=1;y++){
+ const s=!y&&k>0;
+ $('rows').innerHTML+='<tr class="'+(s?'x':'')+'"><td>'+k+'</td><td class="'+(y?'y':'x')+'">'+(y?'Y':'X')+'</td><td>'+(y?(k===2?'已满':'存入'):(s?'取出':'已空'))+'</td><td>'+Math.max(0,Math.min(2,k+(y?1:-1)))+'</td><td>'+(s?'成功':'失败')+'</td></tr>';
+}
+let hist=[];
+const pct=x=>+(100*x).toFixed(3)+'%';
+const sum=v=>v.reduce((a,b)=>a+b,0);
+function initial(M,geo){
+ return Array.from({length:M+1},(_,k)=>geo?(k===0?.5:2**(M-k)/(2*(2**M-1))):1/(M+1));
+}
+function update(v,obs,geo){
+ const M=v.length-1, out=v.map(()=>0);
+ for(let k=0;k<=M;k++){
+  const w=v[k]/2, a=k===M?0:(!geo?1:k===0?2**(M-1)/(2**M-1):.5);
+  if(obs!=='f'&&k>0)out[k-1]+=w;
+  if(obs!=='s'){
+   if(k===0)out[0]+=w;
+   out[k]+=w*(1-a);
+   if(k<M)out[k+1]+=w*a;
+  }
+ }
+ const z=sum(out);return z===0?null:out.map(x=>x/z);
+}
+function draw(){
+ const M=+$('cap').value, geo=$('policy').value==='geo';
+ const v0=initial(M,geo);
+ let v=v0;for(const h of hist)v=update(v,h,geo);
+ const p=sum(v.slice(1))/2, d=sum(v.map((x,k)=>Math.abs(x-v0[k])))/2;
+ $('rule').textContent=geo?'收到 X 且有库存就取出，收到 Y 时按库存量随机决定是否存入。':'收到 X 且有库存就取出一对，收到 Y 且有空位就存入一对。';
+ $('log').innerHTML=hist.length?'已知消息 '+hist.map(h=>'<span class="step '+h+'">'+({s:'成功',f:'失败',u:'未知'})[h]+'</span>').join(''):'尚未观察任何一轮';
+ $('bars').innerHTML=v.map((x,k)=>'<div class="barrow"><span>'+k+' 对</span><div class="tracks"><div class="bar" style="width:'+v0[k]*100+'%"></div><div class="bar" style="width:'+x*100+'%"></div></div><div class="numbers"><span>'+pct(v0[k])+'</span><strong>'+pct(x)+'</strong></div></div>').join('');
+ $('prediction').textContent=pct(p);
+ $('baseline').textContent='不看记录时为 '+pct((1-v0[0])/2)+'。下一轮需要新来 X，同时池里还有 Y。';
+ $('distance').textContent=d<1e-13?'0':d.toFixed(5);
+ $('mean').textContent='作为对照，该策略在初始分布下，单轮成败与末池的平均关联为 '+(geo?1/(4*(2**M-1)):M/((M+1)**2)).toFixed(6)+'。';
+ $('s').disabled=p===0;
+ $('back').disabled=$('clear').disabled=!hist.length;
+ $('why').textContent=p===0?'库存已经确定为零。下一轮即使来了 X，也没有 Y 可供取用。可以继续点“获知失败”。':
+ d<1e-13?'没有改变库存概率的已知信息。单次实验里的粒子仍可能被存入或取走。':
+ hist.at(-1)==='s'?'刚刚成功，库存恰好减少了一对，所以现在不可能满池。观察下一轮的成功概率。':
+ hist.at(-1)==='u'?'本轮结果未知，之前的消息仍可能影响预测。清空记录可以回到完全没有看过记录的情形。':
+ '本轮失败可能因为收到 Y，也可能因为收到 X 时池里没有 Y。两种情况都会影响你对库存的判断。';
+}
+for(const h of ['s','f','u'])$(h).onclick=()=>{hist.push(h);draw()};
+$('back').onclick=()=>{hist.pop();draw()};
+$('clear').onclick=$('cap').onchange=$('policy').onchange=()=>{hist=[];draw()};
+draw();
+</script>
+</html>
